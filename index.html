@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Steal A Kiss 💋</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI',sans-serif;
+}
+
+body{
+height:100vh;
+overflow:hidden;
+background:linear-gradient(135deg,#0f2027,#ff758c);
+color:white;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+
+.scene{
+position:absolute;
+inset:0;
+display:none;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+text-align:center;
+padding:20px;
+animation:fade 1s ease;
+}
+
+.scene.active{display:flex;}
+
+button{
+padding:12px 25px;
+border:none;
+border-radius:30px;
+background:#ff4d88;
+color:white;
+cursor:pointer;
+font-size:16px;
+transition:.3s;
+}
+
+button:hover{transform:scale(1.1);}
+
+input{
+padding:12px;
+border-radius:25px;
+border:none;
+text-align:center;
+margin-top:20px;
+width:220px;
+}
+
+#error{margin-top:10px;color:#ffd1dc;}
+
+@keyframes fade{
+from{opacity:0}
+to{opacity:1}
+}
+
+/* Photos */
+.photo-grid{
+display:flex;
+gap:15px;
+flex-wrap:wrap;
+justify-content:center;
+margin-bottom:30px;
+}
+
+.photo-grid img{
+width:180px;
+height:220px;
+object-fit:cover;
+border-radius:20px;
+box-shadow:0 10px 30px rgba(0,0,0,0.5);
+transition:.4s;
+}
+
+.photo-grid img:hover{
+transform:scale(1.05) rotate(-2deg);
+}
+
+/* Moving Button */
+#kissBtn{
+position:relative;
+}
+
+/* Kiss Scene */
+.kiss-scene{
+background-size:cover;
+background-position:center;
+}
+
+.blur-overlay{
+position:absolute;
+inset:0;
+backdrop-filter:blur(8px);
+background:rgba(0,0,0,0.4);
+}
+
+.lips{
+font-size:80px;
+position:relative;
+transition:1s;
+}
+
+.message{
+margin-top:30px;
+font-size:28px;
+opacity:0;
+transition:1s;
+}
+
+.letter{
+background:white;
+color:black;
+padding:30px;
+border-radius:20px;
+max-width:400px;
+box-shadow:0 10px 40px rgba(0,0,0,0.4);
+animation:open 1s ease;
+}
+
+@keyframes open{
+from{transform:scaleY(0)}
+to{transform:scaleY(1)}
+}
+</style>
+</head>
+
+<body>
+
+<audio id="bgMusic" src="song.mp3"></audio>
+
+<!-- PASSWORD -->
+<div class="scene active" id="password">
+<h1>Only Jeevita Allowed 😌</h1>
+<input type="password" id="pass" placeholder="Secret word">
+<button onclick="unlock()">Unlock 💋</button>
+<div id="error"></div>
+</div>
+
+<!-- PHOTO TEASE -->
+<div class="scene" id="photos">
+<h1>Catch the Kiss First 😏</h1>
+
+<div class="photo-grid">
+<img src="photo1.jpg">
+<img src="photo2.jpg">
+<img src="photo3.jpg">
+</div>
+
+<button id="kissBtn">Kiss Me 💋</button>
+</div>
+
+<!-- KISS SCENE -->
+<div class="scene kiss-scene" id="kissScene" style="background-image:url('photo2.jpg')">
+<div class="blur-overlay"></div>
+<div class="lips" id="lips">💋</div>
+<div class="message" id="kissMessage">YAAYYYYYYY I KISSED YOUUU😘</div>
+</div>
+
+<!-- LETTER -->
+<div class="scene" id="letterScene">
+<div class="letter">
+<p>
+You thought you could just scroll and get a kiss? 😏<br><br>
+No babyyy… this is your official kiss coupon 💋<br>
+Redeem anytime in real life.<br><br>
+And yes… I’m stealing one more when I see you.
+
+Happy Kiss Day Babyyyyyyyyy (im gonna eat yours lips like I didn't eat anything for 10 days)
+</p>
+</div>
+</div>
+
+<script>
+const scenes=document.querySelectorAll(".scene");
+let current=0;
+const music=document.getElementById("bgMusic");
+
+function showScene(index){
+scenes.forEach(s=>s.classList.remove("active"));
+scenes[index].classList.add("active");
+current=index;
+}
+
+function unlock(){
+const val=document.getElementById("pass").value.trim();
+if(val==="babyyy"){
+startMusic();
+showScene(1);
+}else{
+document.getElementById("error").innerText="Wrong password 😌";
+}
+}
+
+function startMusic(){
+if(!music.dataset.started){
+music.volume=0.8;
+music.play().catch(()=>{});
+music.dataset.started="true";
+}
+}
+
+/* Moving Button */
+const btn=document.getElementById("kissBtn");
+let tries=0;
+
+btn.addEventListener("mouseover",()=>{
+if(tries<3){
+btn.style.position="absolute";
+btn.style.top=Math.random()*70+"%";
+btn.style.left=Math.random()*70+"%";
+tries++;
+}
+});
+
+btn.addEventListener("click",()=>{
+showScene(2);
+});
+
+/* Hold to Kiss */
+const kissScene=document.getElementById("kissScene");
+const lips=document.getElementById("lips");
+const msg=document.getElementById("kissMessage");
+let holdTimer;
+
+kissScene.addEventListener("mousedown",startHold);
+kissScene.addEventListener("touchstart",startHold);
+
+kissScene.addEventListener("mouseup",endHold);
+kissScene.addEventListener("touchend",endHold);
+
+function startHold(){
+holdTimer=setTimeout(()=>{
+lips.style.transform="scale(1.5)";
+msg.style.opacity=1;
+setTimeout(()=>showScene(3),2000);
+},1500);
+}
+
+function endHold(){
+clearTimeout(holdTimer);
+}
+</script>
+
+</body>
+</html>
